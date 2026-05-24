@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'; img-src 'self' file: data:;">
+  <title>图片压缩工具</title>
+  <link rel="stylesheet" href="css/main.css">
+</head>
+<body>
+  <header class="header">
+    <h1 class="header__title">
+      <svg class="header__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <rect x="3" y="3" width="18" height="18" rx="2"/>
+        <circle cx="8.5" cy="8.5" r="1.5"/>
+        <polyline points="21 15 16 10 5 21"/>
+      </svg>
+      图片压缩工具
+    </h1>
+  </header>
+
+  <main class="main">
+    <section class="drop-zone" id="dropZone">
+      <div class="drop-zone__content">
+        <svg class="drop-zone__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+          <polyline points="17 8 12 3 7 8"/>
+          <line x1="12" y1="3" x2="12" y2="15"/>
+        </svg>
+        <p class="drop-zone__text">拖拽图片到此处，或点击浏览文件</p>
+        <p class="drop-zone__hint">支持：PNG、JPEG、WebP、AVIF、GIF、TIFF、BMP</p>
+      </div>
+    </section>
+
+    <section class="settings" id="settingsPanel">
+      <div class="settings__row">
+        <div class="settings__group">
+          <label class="settings__label" for="format">输出格式</label>
+          <select class="settings__select" id="format">
+            <option value="jpeg">JPEG</option>
+            <option value="png">PNG</option>
+            <option value="webp">WebP</option>
+            <option value="avif">AVIF</option>
+          </select>
+        </div>
+        <div class="settings__group settings__group--grow">
+          <label class="settings__label" for="quality">
+            压缩质量：<span id="qualityValue">85</span>
+          </label>
+          <input type="range" class="settings__slider" id="quality" min="1" max="100" value="85">
+        </div>
+      </div>
+      <div class="settings__row">
+        <div class="settings__group">
+          <label class="settings__label" for="width">宽度 (px)</label>
+          <input type="number" class="settings__input" id="width" placeholder="原始宽度" min="1">
+        </div>
+        <div class="settings__group">
+          <label class="settings__label" for="height">高度 (px)</label>
+          <input type="number" class="settings__input" id="height" placeholder="原始高度" min="1">
+        </div>
+        <div class="settings__group settings__group--checkbox">
+          <input type="checkbox" class="settings__checkbox" id="keepRatio" checked>
+          <label class="settings__label" for="keepRatio">保持比例</label>
+        </div>
+      </div>
+      <div class="settings__row">
+        <div class="settings__group settings__group--grow">
+          <label class="settings__label" for="outputDir">输出目录</label>
+          <div class="settings__dir-row">
+            <input type="text" class="settings__input" id="outputDir" placeholder="与原图相同目录">
+            <button class="settings__btn" id="browseDirBtn">浏览</button>
+          </div>
+        </div>
+        <div class="settings__group">
+          <label class="settings__label" for="suffix">文件名后缀</label>
+          <input type="text" class="settings__input settings__input--small" id="suffix" value="_compressed">
+        </div>
+      </div>
+      <button class="settings__advanced-toggle" id="advancedToggle">高级设置 ▾</button>
+      <div class="settings__advanced" id="advancedPanel" style="display:none">
+        <div class="settings__row">
+          <div class="settings__group">
+            <label class="settings__label" for="conflict">文件名冲突时</label>
+            <select class="settings__select" id="conflict">
+              <option value="overwrite">覆盖已有文件</option>
+              <option value="rename">自动重命名 (_1, _2)</option>
+              <option value="skip">跳过该文件</option>
+            </select>
+          </div>
+          <div class="settings__group settings__group--checkbox">
+            <input type="checkbox" class="settings__checkbox" id="stopOnError">
+            <label class="settings__label" for="stopOnError">遇到错误时停止</label>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="file-section">
+      <div class="file-section__header">
+        <h2 class="file-section__title">文件列表 (<span id="fileCount">0</span>)</h2>
+        <button class="file-section__btn" id="clearDoneBtn">清除已完成</button>
+        <button class="file-section__btn file-section__btn--danger" id="clearAllBtn">清空全部</button>
+      </div>
+      <div class="file-list-wrapper">
+        <table class="file-list" id="fileList">
+          <thead>
+            <tr>
+              <th class="col-index">#</th>
+              <th class="col-preview">预览</th>
+              <th class="col-name">文件名</th>
+              <th class="col-size">原始大小</th>
+              <th class="col-result">压缩结果</th>
+              <th class="col-status">状态</th>
+              <th class="col-action"></th>
+            </tr>
+          </thead>
+          <tbody id="fileListBody">
+          </tbody>
+        </table>
+        <div class="file-list__empty" id="emptyState">
+          <p>暂无图片</p>
+          <p class="file-list__empty-hint">拖拽图片到上方区域，或点击区域浏览文件</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="bottom-bar">
+    <div class="bottom-bar__progress">
+      <progress class="bottom-bar__progress-bar" id="progressBar" value="0" max="100"></progress>
+      <span class="bottom-bar__progress-text" id="progressText">就绪</span>
+    </div>
+    <div class="bottom-bar__actions">
+      <button class="bottom-bar__btn bottom-bar__btn--cancel" id="cancelBtn" disabled>取消</button>
+      <button class="bottom-bar__btn bottom-bar__btn--compress" id="compressBtn" disabled>开始压缩</button>
+    </div>
+  </footer>
+
+  <script src="js/settings.js"></script>
+  <script src="js/filelist.js"></script>
+  <script src="js/dragdrop.js"></script>
+  <script src="js/progress.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

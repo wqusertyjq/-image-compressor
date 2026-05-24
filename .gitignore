@@ -1,0 +1,7 @@
+node_modules/
+dist/
+.env
+*.log
+# Temp scripts
+*shortcut*.ps1
+Snipaste*.png

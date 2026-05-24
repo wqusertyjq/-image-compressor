@@ -1,0 +1,31 @@
+appId: com.wangqi.image-compressor
+productName: Image Compressor
+copyright: Copyright 2026
+directories:
+  output: dist
+  buildResources: assets
+
+win:
+  target:
+    - target: nsis
+      arch:
+        - x64
+  icon: assets/icon.png
+
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  shortcutName: Image Compressor
+
+files:
+  - src/**/*
+  - node_modules/**/*
+  - package.json
+
+asar: true
+asarUnpack:
+  - node_modules/sharp/**
+
+compression: maximum
